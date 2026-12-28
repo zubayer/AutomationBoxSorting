@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diverter ladder lesson</title>
+<meta name="claude:search" content="An interactive nine-step lesson on how a PLC (programmable logic controller) and ladder logic work, built around a box diverter conveyor. The learner presses START and STOP, sends short and tall boxes, watches four live rungs light up, steps through one scan at a time and answers why-questions. Yellow machine scene, white ladder diagram. Also a ladder logic simulator, PLC tutorial or scan cycle trainer.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15161a);--ink:light-dark(#17181c,#f1f0ec);--soft:light-dark(#5a5d66,#b3b4ba);--line:light-dark(#d5d6da,#3a3c44);--on:light-dark(#0a7d3c,#3ddc84);--off:light-dark(#2f5fd0,#8fb0ff);--yel:light-dark(#ffc21a,#d99c00);--tint:light-dark(#fff3cc,#2c2613);--bad:light-dark(#b3261e,#ff9b92)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0;font-weight:800;text-wrap:balance}h2{font-size:26px}h3{font-size:18px}p{margin:8px 0;max-width:66ch}
+button{font:600 16px/1.15 Barlow,system-ui,sans-serif;min-height:46px;padding:8px 14px;border-radius:8px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(1px)}button:focus-visible{outline:3px solid var(--off);outline-offset:2px}
+.go{background:var(--ink);color:var(--bg)}
+.band{padding:36px max(4vw,16px)}.in{max-width:1240px;margin:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:1400px;margin:auto}
+.left{background:var(--bg)}
+.stage{background:var(--yel);color:#17181c;position:sticky;top:0;z-index:3}
+.stage svg{display:block;width:100%;height:auto;font:600 13px Barlow,sans-serif}
+.ctl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:8px 12px 10px}
+.ctl button{border-color:#17181c;background:#fff;color:#17181c;padding:6px 4px;font-size:15px;user-select:none;-webkit-user-select:none}
+.ctl #bS.dn,.ctl #bS{background:#0a7d3c;color:#fff}.ctl #bP{background:#b3261e;color:#fff}.ctl .dn{box-shadow:inset 0 0 0 4px #17181c}
+.ctl .go{background:#17181c;color:#fff}.ctl .w{grid-column:span 2}[hidden]{display:none!important}
+.les{padding:18px 16px 24px}
+.bar{display:flex;gap:4px;margin:0 0 12px}.bar i{flex:1;height:6px;border-radius:3px;background:var(--line)}.bar i.d{background:var(--yel)}
+.task{background:var(--tint);border-radius:8px;padding:10px 14px;margin:12px 0;font-weight:600}
+.task.ok{background:var(--on);color:var(--bg)}
+.q button{display:block;width:100%;text-align:left;margin:8px 0;font-weight:500;border-width:1px}
+.q button.y{border:2px solid var(--on);color:var(--on);font-weight:600}.q button.n{border:2px solid var(--bad);color:var(--bad)}
+#near{display:none;margin:10px 0}#near svg{display:block;width:100%;height:auto;font:600 13px Barlow,sans-serif}#near b{font-size:15px}#near p{font-size:16px;line-height:1.4;min-height:5.6em}@media(max-width:800px){#near{display:block}}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+@media(max-width:800px){main{display:block}}
+</style>
+<main>
+<div class="left">
+ <div class="stage">
+  <svg viewBox="0 0 360 178" role="img" aria-label="Conveyor with height sensor S1, motor M1 and drop gate Y1">
+   <g stroke="#17181c" stroke-width="1.5">
+    <g fill="#8a8d96"><rect x="24" y="92" width="7" height="86"/><rect x="100" y="92" width="7" height="86"/><rect x="336" y="144" width="7" height="34"/></g>
+    <rect x="147" y="42" width="6" height="44" fill="#8a8d96"/><rect x="142" y="46" width="16" height="16" rx="3" fill="#17181c"/><circle id="eye" cx="150" cy="54" r="4.5" fill="#ff5a4d"/>
+    <rect x="-4" y="84" width="196" height="11" rx="5" fill="#33363f"/><rect x="258" y="84" width="110" height="11" rx="5" fill="#33363f"/><rect x="242" y="134" width="126" height="11" rx="5" fill="#33363f"/>
+    <g id="cleat" stroke="#8a8d96" stroke-width="2"></g>
+    <rect x="124" y="108" width="46" height="28" rx="5" fill="#33363f"/><path d="M133 108v28M141 108v28M149 108v28" stroke="#8a8d96"/><rect x="170" y="117" width="11" height="8" fill="#c9cbd1"/><rect x="118" y="136" width="58" height="42" fill="#8a8d96"/><g id="fan"><circle cx="186" cy="121" r="9" fill="#fff"/><path d="M186 112v18M177 121h18"/></g>
+    <line id="rod" stroke="#fff" stroke-width="6"/><line id="cyl" stroke="#33363f" stroke-width="14" stroke-linecap="round"/>
+    <g id="gate"><rect x="194" y="84" width="62" height="8" rx="3" fill="#fff"/><path d="M206 84v8M218 84v8M230 84v8M242 84v8"/></g><circle cx="195" cy="88" r="5" fill="#33363f"/>
+    <g id="boxes"></g>
+   </g>
+   <g id="tags"></g>
+   <text x="10" y="20" id="tT"></text><text x="10" y="38" id="tC"></text><text x="350" y="78" text-anchor="end" id="lu">Short</text><text x="350" y="128" text-anchor="end">Tall</text>
+  </svg>
+  <div class="ctl" id="ctl">
+   <button id="bS">START</button><button id="bP">STOP</button><button id="bL">Short box</button><button id="bT">Tall box</button>
+   <button id="bN" class="go w" hidden>Next phase</button><button id="bW" class="w" hidden>Whole scan</button><button id="bR" class="w" hidden>Reset count</button>
+  </div>
+ </div>
+ <section class="les" aria-live="polite">
+  <div class="bar" id="bar"></div>
+  <h2 id="h"></h2><div id="near" aria-hidden="true"></div><div id="txt"></div><div class="task" id="task"></div><div id="aft"></div><div class="q" id="q"></div>
+  <div class="nav"><button id="back">Back</button><button id="next" class="go">Next step</button></div>
+ </section>
+</div>
+<style>
+.lad{padding:18px 16px;border-left:1px solid var(--line)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ph{display:flex;flex-wrap:wrap;gap:4px;margin:12px 0 4px;padding:0;list-style:none;font-size:14px;font-weight:600}
+.ph li{padding:4px 9px;border-radius:6px;background:var(--tint)}.ph li.a{background:var(--ink);color:var(--bg)}
+#say{min-height:3em;font-size:16px}
+.rg{border-top:1px solid var(--line);padding:4px 0}.rg.f{background:var(--tint);margin-inline:-16px;padding-inline:16px}
+.rg>button{all:unset;box-sizing:border-box;display:block;width:100%;min-height:44px;padding:6px 0;cursor:pointer}.rg>button:focus-visible{outline:3px solid var(--off)}
+.rg b{font-weight:800}.rg span{display:block;color:var(--soft);font-size:15px;line-height:1.3}
+.rg svg{display:block;width:100%;height:auto;max-width:600px;font:600 13px Barlow,sans-serif}
+.key{font-size:15px;color:var(--soft)}
+@media(max-width:800px){.lad{border:0;border-top:1px solid var(--line)}.rg.c svg{display:none}}
+</style>
+<section class="lad">
+ <div class="top"><h2>The program</h2><button id="mode">Slow it down</button></div>
+ <ol class="ph" id="ph"></ol><p id="say"></p>
+ <div id="rungs"></div>
+ <p class="key">Solid green line: logic is true up to there. Dashed blue: false. Siemens TIA Portal uses the same colours when you monitor online. Tap a rung title to open or close it.</p>
+</section>
+</main>
+
+<style>.tr{background:var(--ink);color:var(--bg)}.tr svg{display:block;width:100%;height:176px;margin-top:14px;font:600 14px Barlow,sans-serif}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px 48px}.two ol{margin:8px 0;padding-left:22px}.two li{margin:6px 0}</style>
+<section class="band tr"><div class="in">
+ <h2>What follows what: the last 10 seconds</h2>
+ <p>Every signal you create above is drawn here. Up means 1, down means 0. Send a tall box, then read it left to right.</p>
+ <svg id="trace" role="img" aria-label="Live timing chart of M1, S1, Y1 and T1"></svg>
+ <div class="two"><ol><li>S1 rises: the tall box breaks the beam.</li><li>Y1 rises in the same scan, and the count goes up by 1.</li><li>S1 falls, but Y1 stays up. It is holding itself.</li></ol><ol start="4"><li>At 2.4 s, T1 gives one very short pulse.</li><li>On the next scan Y1 falls, the gate lifts and the timer returns to 0.</li></ol></div>
+</div></section>
+
+<style>.rec{background:var(--yel);color:#17181c}.rec ol{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:0}.rec li{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);gap:4px 24px;padding:12px 0;border-top:2px solid #17181c}.rec li b{font-size:19px;line-height:1.2}
+@media(max-width:700px){.rec li{grid-template-columns:minmax(0,1fr)}}</style>
+<section class="band rec"><div class="in">
+ <h2>Five questions that write almost any rung</h2>
+ <p>Start from the output on the right and work backwards. The motor and the gate give the same shape.</p>
+ <ol id="rec"></ol>
+</div></section>
+
+<style>dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px 40px;margin:16px 0 0}dt{font-weight:800}dd{margin:0;color:var(--soft)}</style>
+<section class="band"><div class="in">
+ <h2>In a real plant</h2>
+ <div class="two"><p><b>Stop buttons are normally wired closed.</b> The input then reads 1 at rest, and a broken wire reads 0 and stops the machine. With that wiring, the program uses a normally open STOP contact. This lesson follows your reel, where STOP reads 0 at rest, so the contact is drawn normally closed.</p>
+ <p><b>An emergency stop is separate.</b> It goes through a safety relay or safety PLC that cuts power to the motion. An ordinary rung is not enough.</p></div>
+ <h2 style="margin-top:28px">Every abbreviation on the screen</h2><dl id="gl"></dl>
+</div></section>
+
+<script>{
+const $=i=>document.getElementById(i),PT=2.4,PV=20,V=52;
+// ---------- machine and PLC state ----------
+let I,Q,O,T,C,R,boxes,queue,ang,t,slow=false,phase=0,scans,ev,fix=false,dist=0,press={S:null,P:null,R:null},hist;
+const sig=['M1','S1','Y1','T1'];
+function reset(o={}){I={S:0,P:0,S1:0,R:0};Q={M1:o.m||0,Y1:0};O={...Q};T={et:0,q:0};C={cv:o.c||0,q:0,last:0};
+ boxes=(o.b||[]).map(([x,h])=>({x,h}));queue=[];ang=0;t=0;phase=0;scans=0;ev={};fix=!!o.fix;press={S:null,P:null,R:null};
+ hist=Object.fromEntries(sig.map(k=>[k,[[0,0]]]));R=[0,1,2,3].map(()=>({a:0,b:0,c:1,d:1,o:0}));R[3].b=R[3].o=Q.M1}
+const beam=()=>+boxes.some(b=>b.h>30&&b.x+13>=150&&b.x-13<=150);
+let DT=1/60;
+const step=[
+ ()=>{I={S:+!!press.S,P:+!!press.P,R:+!!press.R,S1:beam()}},
+ ()=>{const a=I.S1,b=Q.Y1,c=+!T.q,o=+((a||b)&&c);if(o&&!Q.Y1)ev.yOn=1;if(!o&&Q.Y1&&T.q)ev.yOff=1;Q.Y1=o;R[0]={a,b,c,d:1,o}},
+ ()=>{const a=Q.Y1;if(a){if(T.in)T.et=Math.min(PT,T.et+DT)}else T.et=0;T.in=a;T.q=+(T.et>=PT-1e-9);R[1]={a,o:a}},
+ ()=>{const a=Q.Y1;if(I.R)C.cv=0;else if(a&&!C.last)C.cv++;C.last=a;C.q=+(C.cv>=PV);R[2]={a,o:a}},
+ ()=>{const a=I.S,b=Q.M1,c=+!I.P,d=fix?+!C.q:1,o=+((a||b)&&c&&d);if(b&&!o)ev[c?'full':'stop']=1;Q.M1=o;R[3]={a,b,c,d,o}},
+ ()=>{O={...Q};scans++;world(DT)}];
+function world(dt){t+=dt;for(const k in press){const p=press[k];if(p){p.t+=dt;if(p.up&&p.t>=.18)press[k]=null}}
+ if(O.M1){dist+=V*dt;for(const b of boxes){b.x+=V*dt;if(!b.out&&b.x>=250){b.out=ang>.5?'low':'up';if(b.h>30&&b.out=='up')ev.wrong=1;if(b.h<30&&b.out=='up')ev.short=1}}}
+ if(queue.length&&boxes.every(b=>b.x>120))boxes.push({x:-15,h:queue.shift()});
+ boxes=boxes.filter(b=>b.x<390);ang+=Math.max(-dt/.25,Math.min(dt/.25,O.Y1-ang));
+ if(!O.M1&&!O.Y1&&ev.yOff&&boxes.some(b=>b.h>30&&b.x>190&&b.x<250))ev.stuck=1;
+ const v={M1:O.M1,S1:beam(),Y1:O.Y1,T1:T.q};for(const k of sig){const h=hist[k];if(h[h.length-1][1]!=v[k])h.push([t,v[k]]);while(h.length>2&&h[1][0]<t-11)h.shift()}}
+// ---------- drawing ----------
+const pill=(x,y,s,on)=>`<rect x="${x-22}" y="${y-11}" width="44" height="21" rx="10" fill="${on?'#0a7d3c':'#fff'}" stroke="#17181c" stroke-width="1.5"/><text x="${x}" y="${y+4}" text-anchor="middle" fill="${on?'#fff':'#17181c'}">${s}</text>`;
+const G=()=>ang*38*Math.PI/180;
+function boxSvg(b){let y=84,r=0;const g=G();if(b.out=='low')y=134;else if(!b.out&&b.x>195){y=84+(b.x-195)*Math.tan(g);r=g*180/Math.PI}
+ return `<g transform="translate(${b.x} ${y}) rotate(${r})"><rect x="-13" y="${-b.h}" width="26" height="${b.h}" fill="${b.h>30?'#b5662e':'#d99a5b'}"/><path d="M-4 ${-b.h}v7h8v-7" fill="#f3e2c4"/></g>`}
+function scene(){$('boxes').innerHTML=boxes.map(boxSvg).join('');const g=G();$('gate').setAttribute('transform',`rotate(${ang*38} 195 88)`);
+ const ax=195+36*Math.cos(g),ay=92+36*Math.sin(g),bx=214,by=170,l=Math.hypot(ax-bx,ay-by),ux=(ax-bx)/l,uy=(ay-by)/l;
+ for(const[k,v]of Object.entries({x1:bx,y1:by,x2:ax,y2:ay}))$('rod').setAttribute(k,v);for(const[k,v]of Object.entries({x1:bx,y1:by,x2:bx+ux*30,y2:by+uy*30}))$('cyl').setAttribute(k,v);
+ const s=beam();$('eye').setAttribute('fill',s?'#0a7d3c':'#ff5a4d');$('tags').innerHTML=pill(150,28,'S1',s)+pill(147,158,'M1',O.M1)+pill(268,164,'Y1',O.Y1);
+ $('fan').setAttribute('transform',`rotate(${dist*6} 186 121)`);let c='';for(let x=dist%24;x<360;x+=24){if(x<188&&x>2)c+=`<path d="M${x} 87v5"/>`;if(x>262)c+=`<path d="M${x} 87v5M${x} 137v5"/>`}$('cleat').innerHTML=c;
+ $('tT').textContent=`Timer ${T.et.toFixed(1)} / 2.4 s`;$('tC').textContent=`Tall count ${C.cv}`+(queue.length?`, ${queue.length} waiting`:'')}
+const W=(x1,y1,x2,y2,on)=>`<path d="M${x1} ${y1}L${x2} ${y2}" fill="none" stroke="${on?'var(--on)':'var(--off)'}" stroke-width="${on?4:2}" ${on?'':'stroke-dasharray="5 4"'}/>`;
+const K=(x,y,n,on,nc)=>`<g stroke="${on?'var(--on)':'var(--off)'}" stroke-width="3"><path d="M${x-6} ${y-11}v22M${x+6} ${y-11}v22"/>${nc?`<path d="M${x-10} ${y+11}L${x+10} ${y-11}"/>`:''}</g><text x="${x}" y="${y-16}" text-anchor="middle" fill="var(--ink)">${n}</text>`;
+const coil=(x,y,n,on)=>`<path d="M${x-5} ${y-11}q-9 11 0 22M${x+5} ${y-11}q9 11 0 22" fill="none" stroke="${on?'var(--on)':'var(--off)'}" stroke-width="3"/><text x="${x}" y="${y-16}" text-anchor="middle" fill="var(--ink)">${n}</text>`;
+const rail=h=>`<path d="M6 0V${h}" stroke="var(--ink)" stroke-width="3"/>`;
+function latch(r,a,b,c,o,x2){const e=+(r.a||r.b),y=32,z=74;let s=rail(90)+W(6,y,54,y,1)+W(16,y,16,z,1)+W(16,z,54,z,1)+W(68,y,112,y,e)+W(68,z,112,z,e)+W(112,z,112,y,e);
+ s+=K(61,y,a,r.a)+K(61,z,b,r.b);let p=e;if(x2){s+=W(112,y,155,y,p)+K(162,y,'C1.Q',r.d,1);p=+(p&&r.d);s+=W(169,y,231,y,p)}else s+=W(112,y,231,y,p);
+ s+=K(238,y,c,r.c,1);p=+(p&&r.c);return s+W(245,y,309,y,p)+coil(318,y,o,r.o)+W(327,y,354,y,r.o)+`<path d="M354 0V90" stroke="var(--ink)" stroke-width="3"/>`}
+const blk=(r,n,ty,l1,l2,v)=>rail(76)+W(6,32,54,32,1)+K(61,32,'Y1 %Q0.1',r.a)+W(68,32,190,32,r.a)+`<rect x="190" y="18" width="100" height="54" fill="none" stroke="${r.a?'var(--on)':'var(--off)'}" stroke-width="2.5"/><g fill="var(--ink)"><text x="240" y="13" text-anchor="middle">${n}</text><text x="240" y="32" text-anchor="middle">${ty}</text><text x="196" y="36">${l1}</text><text x="196" y="62">${l2[0]}</text><text x="184" y="62" text-anchor="end">${l2[1]}</text><text x="284" y="62" text-anchor="end">${v[0]}</text><text x="296" y="62">${v[1]}</text></g>`;
+const info=[['Network 1: gate','Y1 is on if (S1 or Y1) and not T1'],['Network 2: gate time','T1 times while Y1 is on'],['Network 3: tall count','C1 adds 1 each time Y1 turns on'],['Network 4: conveyor','M1 is on if (START or M1) and not STOP']];
+$('rungs').innerHTML=info.map((r,i)=>`<div class="rg" id="r${i}"><button aria-expanded="true"><b>${r[0]}</b><span id="s${i}">${r[1]}</span></button><svg viewBox="0 0 360 ${i%3?78:92}" role="img" aria-label="${r[1]}"></svg></div>`).join('');
+const sv=info.map((_,i)=>$('r'+i).querySelector('svg')),old=[];
+function ladder(){const h=[latch(R[0],'S1 %I0.2','Y1 %Q0.1','T1.Q','Y1 %Q0.1'),blk(R[1],'T1','TON','IN',['PT','2.4 s'],['ET',T.et.toFixed(1)+' s']),blk(R[2],'C1','CTU','CU',['PV','20'],['CV',C.cv]),latch(R[3],'START %I0.0','M1 %Q0.0','STOP %I0.1','M1 %Q0.0',fix)];h.forEach((x,i)=>{if(old[i]!=x)sv[i].innerHTML=old[i]=x});
+ const at=(phase+5)%6,nf=slow?[at<1||at>4?0:at-1]:L[n].f.slice(0,2),m=(slow?`<p>${$('say').textContent}</p>`:'')+nf.map(i=>`<b>${info[i][0]}</b><svg viewBox="0 0 360 ${i%3?78:92}">${h[i]}</svg>`).join('');if(m!=near){near=m;$('near').innerHTML=m}}let near='';
+const tr=$('trace');function trace(){const w=tr.clientWidth||340,L=36,k=(w-L-4)/10,t0=Math.max(0,t-10);let s='';
+ sig.forEach((n,i)=>{const b=34+i*42,h=hist[n];let d='',p=null;h.forEach(([a,v],j)=>{const e=h[j+1]?h[j+1][0]:t;if(e<t0)return;const x=L+(Math.max(a,t0)-t0)*k,x2=Math.max(x+(v?2:0),L+(e-t0)*k),y=b-(v?24:0);d+=(p==null?'M':'L')+x+' '+y+'L'+x2+' '+y;p=y});
+ s+=`<text x="0" y="${b}" fill="currentColor">${n}</text><path d="${d}" fill="none" stroke="#ffc21a" stroke-width="3" style="stroke:var(--yel)"/>`});tr.innerHTML=s}
+// ---------- phase words ----------
+const names=['Read inputs','Network 1','Network 2','Network 3','Network 4','Write outputs'];
+$('ph').innerHTML=names.map(n=>`<li>${n}</li>`).join('');
+const said=[()=>`The PLC takes one photo of its inputs: START=${I.S}, STOP=${I.P}, S1=${I.S1}. It uses only this photo until the next scan.`,
+ ()=>`S1=${R[0].a} or Y1=${R[0].b}, and T1 is ${R[0].c?'not finished':'finished'}. So Y1 becomes ${Q.Y1} in memory. The gate has not moved yet.`,
+ ()=>Q.Y1?`Y1 is already the new value from Network 1, so T1 is timing: ${T.et.toFixed(1)} of 2.4 s.${T.q?' Time is up, so T1.Q is now 1. Network 1 has already passed and will see it on the next scan.':''}`:'Y1 is 0, so the timer sits at 0.',
+ ()=>Q.Y1?`Y1 is 1. The counter adds 1 only if Y1 was 0 last scan. Count is ${C.cv}.`:`Y1 is 0, nothing to count. Count is ${C.cv}.`,
+ ()=>`START=${R[3].a} or M1=${R[3].b}, and STOP is ${R[3].c?'not pressed':'pressed'}. So M1 becomes ${Q.M1}.`,
+ ()=>`Results go to the real outputs together: motor ${O.M1?'on':'off'}, gate valve ${O.Y1?'on':'off'}. Then the loop starts again.`];
+function mode(s){slow=s;phase=0;DT=s?.2:1/60;for(const i of['bN','bW'])$(i).hidden=!s;for(const i of['bL','bT'])$(i).hidden=false;$('mode').textContent=s?'Back to full speed':'Slow it down';mark(-1);
+ $('say').textContent=s?'Tap Next phase. The machine is frozen between scans, and each slow scan counts as 0.2 s so you can see change.':'This loop never ends. A real PLC runs it in a few milliseconds. The reel shows 6 to 9 ms.'}
+const mark=n=>[...$('ph').children].forEach((l,i)=>l.classList.toggle('a',i==n));
+function one(){step[phase]();mark(phase);$('say').textContent=said[phase]();phase=(phase+1)%6;draw()}
+$('bN').onclick=one;$('bW').onclick=()=>{do one();while(phase)};$('mode').onclick=()=>{while(phase)one();mode(!slow)};
+// ---------- buttons ----------
+for(const[id,k]of[['bS','S'],['bP','P'],['bR','R']]){const b=$(id);b.addEventListener('pointerdown',()=>{press[k]={t:0,up:false};b.classList.add('dn')});
+ const up=()=>{if(press[k])press[k].up=true;b.classList.remove('dn')};for(const e of['pointerup','pointerleave','pointercancel'])b.addEventListener(e,up);
+ b.addEventListener('click',e=>{if(!e.detail)press[k]={t:0,up:true}});b.addEventListener('contextmenu',e=>e.preventDefault())}
+$('bL').onclick=()=>{queue.length<4&&queue.push(20)};$('bT').onclick=()=>{queue.length<4&&queue.push(38)};
+document.querySelectorAll('.rg>button').forEach(b=>b.onclick=()=>{const c=b.parentNode.classList.toggle('c');b.setAttribute('aria-expanded',!c)});
+// ---------- lesson ----------
+const L=[
+{h:'Follow one signal',f:[3],s:{b:[[60,20]]},x:'A PLC (programmable logic controller) is a small computer that does three things over and over: look at inputs, decide, switch outputs.|A rung reads like a sentence. Contacts on the left ask questions. The coil on the right is the answer. If a green path reaches the coil, the output turns on.',
+ k:'Tap START and watch Network 4.',ok:()=>O.M1,a:'Your finger set input %I0.0 to 1, its contact closed, the path reached coil M1, output %Q0.0 became 1, and the belt moved. Input, rung, output, machine: always that order.',
+ q:'In the program, what does the START contact do?',o:['It carries the motor current','It checks whether the START bit is 1','It is the button itself'],y:1,w:'The contact is a question about a bit in memory. Real current to the motor goes through a contactor, switched by the output.'},
+{h:'Why it keeps running',f:[3],s:{m:1,b:[[60,20]]},x:'You let go of START and it went back to 0, but the belt still runs. Look at the lower branch: a contact named M1, the same name as the coil.|M1 is keeping itself on. This is called a seal-in or latch. Two branches side by side mean OR.',
+ k:'Press START again, let go, and see which branch stays green.',ok:()=>ev.s2,a:'START only has to begin things. After that, M1 = 1 closes the M1 contact, and that keeps M1 = 1.',
+ q:'If you delete the M1 branch, what happens?',o:['The belt runs only while START is held','The belt never starts','The belt never stops'],y:0,w:'Without memory, the output simply copies the button.'},
+{h:'How it lets go',f:[3],s:{m:1,b:[[60,20]]},x:'The contact with a slash is normally closed. It passes when its bit is 0 and blocks when its bit is 1. Read it as NOT.|It sits in series with everything before it, and series means AND. So STOP can break both branches at once.',
+ k:'Press STOP.',ok:()=>ev.stop,a:'STOP became 1, NOT STOP became 0, and M1 dropped. After you release STOP the path is still open at M1, so the belt stays off until someone presses START.',
+ q:'You hold START and STOP together. What wins?',o:['START','STOP','Whichever came first'],y:1,w:'STOP is in series with everything, so no branch can get around it. That makes this a stop-dominant latch.'},
+{h:'A sensor starts the gate',f:[0],s:{m:1},x:'Network 1 has exactly the shape you just learned. Only the names change: S1 is the start button, Y1 holds itself, T1 is the stop button.|S1 is a light beam set high, so only tall boxes break it.',
+ k:'Send a short box, then a tall box.',ok:()=>ev.yOn,a:'The tall box broke the beam, S1 became 1, Y1 turned on, and the gate dropped. The short box went under the beam, so nothing changed.',
+ q:'The box leaves the beam after about half a second. Why does the gate stay down?',o:['The cylinder is slow','The Y1 contact holds the rung','S1 remembers the box'],y:1,w:'S1 is back to 0. Only the Y1 branch is green now, just like M1 on the belt.'},
+{h:'A timer ends it',f:[0,1],s:{m:1,b:[[70,38]]},x:'No one presses a stop button for the gate, so a timer does it. T1 is a TON (on-delay timer). While its input is 1, elapsed time ET climbs. When ET reaches the preset PT, its output T1.Q becomes 1.|T1.Q is the slashed contact back in Network 1.',
+ k:'Watch the tall box go through, until the gate lifts.',ok:()=>ev.yOff,a:'Y1 started T1. At 2.4 s, T1 opened Network 1 and Y1 dropped. With Y1 off, T1 reset to 0, ready for the next box. Each one ends the other, in a loop.',
+ q:'You set PT to 1.0 s. What goes wrong?',o:['Nothing, it is just faster','The gate lifts before the box is through','The counter misses the box'],y:1,w:'The box needs about 2.2 s from beam to gate end here. PT has to cover travel time plus a small margin.'},
+{h:'A counter counts changes',f:[2],s:{m:1},x:'C1 is a CTU (count up). Y1 stays on for 2.4 s, and the PLC scans the rung hundreds of times in that period. Yet the count goes up by only 1.|The counter reacts to the moment its input goes from 0 to 1, called a rising edge.',
+ k:'Send two tall boxes and get the count to 2.',ok:()=>C.cv>=2,a:'Two gate openings, two rising edges, count of 2. The current value is CV. At the preset value PV = 20, output C1.Q becomes 1.',
+ q:'Why count Y1 and not a short box?',o:['Y1 turns on only for tall boxes','Counters cannot read sensors','Short boxes move too fast'],y:0,w:'Nothing in this program sees a short box. To count them you would need another sensor.'},
+{h:'The hidden order: one scan',f:[0,1,2,3],slow:1,s:{m:1,b:[[138,38]]},x:'So far it looked as if everything happens at once. It does not. The PLC reads all inputs, solves the rungs from top to bottom, then writes all outputs. That is one scan.|A tall box has just reached the beam. The machine is frozen for you.',
+ k:'Tap Next phase until you finish two scans.',ok:()=>scans>=2,a:'Scan 1: Y1 turned on through S1, and Networks 2 and 3 used the new Y1 straight away because they come later. Scan 2: the Y1 branch joined in. A result reaches rungs below it in the same scan, and rungs above it one scan later.',
+ q:'T1 finishes in Network 2. When does Network 1 see it?',o:['Immediately','In the next scan','After the gate moves'],y:1,w:'Network 1 was already solved in this scan. A few milliseconds later it is solved again, with the new T1.Q.'},
+{h:'Break it on purpose',f:[0,1],s:{m:1,b:[[90,38]]},x:'Good programmers ask: what if this happens at the worst moment? Here the timer counts seconds, but it assumes the belt is moving.',
+ k:'Press STOP while the tall box is on the white gate. Wait for the gate to lift, then press START. Missed it? Send another tall box.',ok:()=>ev.wrong,a:'The timer kept running while the belt stood still. The gate lifted under the box, and the tall box went to the short lane.',
+ q:'What is the strongest fix?',o:['A longer PT','A sensor at the gate exit that ends Y1','Two STOP buttons'],y:1,w:'Then the gate closes when the box is really through. Time is a guess and a sensor is proof. If you must use time, a TONR (timer that keeps its value) fed by Y1 and M1 pauses with the belt.'},
+{h:'Now you design a rung',f:[2,3],s:{m:1,c:18,b:[[100,38]]},x:'New requirement: when 20 tall boxes are counted, the belt must stop by itself. The count is at 18.|Work backwards. Which output must change? M1. What should turn it off? C1.Q. Which shape does turning off have?',
+ q:'Where does C1.Q go in Network 4?',o:['Normally open, in a new branch beside START','Normally closed, in series with STOP','Normally closed, beside the M1 branch'],y:1,w:'Series and NOT, so no branch can get around it. Your contact is now live in Network 4.',first:1,
+ k:'Send tall boxes until the belt stops by itself.',ok:()=>fix&&ev.full,a:'It works. Now keep watching the count: box 20 stopped in the beam, so S1 stays 1 and the same box is counted again every 2.4 s. To cure it, start Y1 from the rising edge of S1, not from its level. Reset count sets C1 back to 0, then START works again.'}];
+let n=0,done,ans;try{n=Math.min(L.length-1,+localStorage.getItem('dvl-step')||0)}catch(e){}
+const P=s=>s.split('|').map(x=>`<p>${x}</p>`).join('');
+function load(i){n=i;done=false;ans=null;const l=L[i];try{localStorage.setItem('dvl-step',i)}catch(e){}
+ reset(l.s);mode(!!l.slow);$('bR').hidden=i!=8;$('h').textContent=l.h;$('txt').innerHTML=P(l.x);$('s3').textContent=info[3][1];
+ info.forEach((_,j)=>{const f=l.f.includes(j),e=$('r'+j);e.classList.toggle('f',f&&l.f.length<4);e.classList.toggle('c',!f)});
+ $('bar').innerHTML=L.map((_,j)=>`<i class="${j<=i?'d':''}"></i>`).join('');$('bar').setAttribute('aria-label',`Step ${i+1} of ${L.length}`);
+ $('back').style.visibility=i?'visible':'hidden';$('next').textContent=i==L.length-1?'Start again':`Next (${i+2} of ${L.length})`;
+ card();draw()}
+function card(){const l=L[n],showT=!l.first||ans===l.y,showQ=l.first||done;$('task').hidden=!showT;$('task').className='task'+(done?' ok':'');$('task').textContent=(done?'Done. ':'Your turn: ')+l.k;
+ $('aft').innerHTML=done?P(l.a):'';$('q').innerHTML=showQ?`<h3 style="margin-top:14px">${l.q}</h3>`+l.o.map((o,j)=>`<button data-j="${j}" class="${ans===j?(j==l.y?'y':'n'):''}">${o}</button>`).join('')+(ans==null?'':`<p>${ans==l.y?'Right. '+l.w:'Not quite. Trace the path from left to right and try again.'}</p>`):''}
+$('q').onclick=e=>{const j=e.target.dataset.j;if(j==null)return;ans=+j;if(L[n].first&&ans==L[n].y){fix=true;$('s3').textContent='M1 is on if (START or M1) and not C1.Q and not STOP'}card();draw()};
+$('next').onclick=()=>{load((n+1)%L.length);scrollTo({top:0})};$('back').onclick=()=>{load(n-1);scrollTo({top:0})};
+function draw(){if(n==1&&I.S)ev.p2=1;if(n==1&&ev.p2&&!I.S)ev.s2=1;scene();ladder();trace();if(!done&&L[n].ok()){done=true;card()}}
+// ---------- static lists ----------
+$('rec').innerHTML=[['Which output?','Motor: M1','Gate: Y1'],['What turns it on?','START, normally open','S1, normally open'],['Is that signal shorter than the action?','Yes, a tap. Add the M1 branch.','Yes, about half a second. Add the Y1 branch.'],['What turns it off?','STOP, normally closed, in series','T1.Q, normally closed, in series'],['What if it happens at the worst moment?','Power returns: M1 is 0, so the belt waits for START.','Belt stops mid-drop: the timer keeps going (step 8).']].map(r=>`<li><b>${r[0]}</b><span>${r[1]}</span><span>${r[2]}</span></li>`).join('');
+$('gl').innerHTML=[['PLC','Programmable logic controller'],['DI and DQ','Digital inputs and digital outputs, the rows of lights on the CPU'],['%I0.2','Input byte 0, bit 2'],['%Q0.1','Output byte 0, bit 1'],['NO and NC','Normally open (true at 1) and normally closed (true at 0)'],['TON','On-delay timer. IN starts it, PT is the preset time, ET the elapsed time, Q the result'],['CTU','Count up. CU counts, R resets, PV is the preset value, CV the current value'],['OB1','Organization block 1, the main program that Siemens runs every scan'],['%DB1','Data block 1, where timer T1 keeps its numbers'],['M1, S1, Y1','Names for motor, sensor and solenoid valve']].map(g=>`<div><dt>${g[0]}</dt><dd>${g[1]}</dd></div>`).join('');
+// ---------- clock ----------
+let last=0,acc=0;function loop(now){const d=Math.min(.1,(now-last)/1000||0);last=now;if(!slow){acc+=d;let k=0;while(acc>=1/60){for(const f of step)f();acc-=1/60;k=1}if(k)draw()}requestAnimationFrame(loop)}
+load(n);requestAnimationFrame(loop);
+}</script>
+</body></html>
