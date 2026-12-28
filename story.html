@@ -22,9 +22,17 @@ svg{display:block;width:100%;height:auto;font:600 13px Barlow,sans-serif}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:32px 28px;margin:16px 0 36px}
 .fr{border-top:3px solid var(--ink)}.fr h3{padding:10px 0;display:flex;gap:10px;align-items:baseline}.fr h3 b{font-size:30px;line-height:1}
 .fr small{display:block;font-size:15px;font-weight:600;color:var(--soft)}.fr .pic{background:var(--yel)}.bits{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0;font-size:14px;font-weight:600}.bits i{font-style:normal;border:1.5px solid var(--line);border-radius:6px;padding:1px 7px}.bits .o{background:var(--on);border-color:var(--on);color:var(--bg)}
+.prog{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:0;margin:10px 0 2px;font-size:14px;font-weight:600;color:var(--soft)}.prog li{border:1.5px solid var(--line);border-radius:6px;padding:3px 8px}.prog .f{border:2px solid var(--ink);color:var(--ink)}.prog .o{background:var(--on);border-color:var(--on);color:var(--bg)}.prog .o.f{border-color:var(--ink)}
+.how3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px 32px;margin:14px 0 20px;padding:0;list-style:none;counter-reset:h}.how3 li{border-top:3px solid var(--ink);padding-top:8px}.how3 b{display:block;font-size:19px;line-height:1.2}.full{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:4px 28px}.full p.c{margin:0 0 10px;color:var(--soft);font-size:15px}
 .net{font-size:15px;font-weight:800;margin:8px 0 0}
 .fr dl,.how{display:grid;grid-template-columns:74px minmax(0,1fr);gap:5px 8px;margin:12px 0 0}dt{font-weight:800}dd{margin:0}
 </style>
+<section class="band" id="where"><div class="in"><h2>Where to start when you see a full ladder</h2>
+<ol class="how3"><li><b>The PLC never chooses a rung.</b>Every scan it solves Network 1, then 2, 3 and 4, top to bottom, and starts again. That takes a few milliseconds.</li>
+<li><b>You start at the right end.</b>The coil or box there tells you what the rung controls. Then read left: what turns it on, what holds it, what turns it off.</li>
+<li><b>Then follow the change.</b>Ask what just changed, such as a button or the sensor. Find the contacts with that name. Only those rungs can give a new answer.</li></ol>
+<h3>The whole program, at rest</h3><div class="full" id="full"></div>
+<p>Each picture below lists all four networks in a small strip, because all four are solved every scan. A filled chip is on. A dark border marks the rungs drawn large, the ones where something happens at that moment.</p></div></section>
 <main class="band"><div class="in" id="story"></div></main>
 <style>
 .pt{display:grid;grid-template-columns:76px minmax(0,1fr);gap:4px 14px;border-top:1px solid var(--line);padding:14px 0}.pt svg{grid-row:span 2;width:76px}.pt h4{margin:0;font-size:18px;line-height:1.2}.pt dl{display:grid;grid-template-columns:82px minmax(0,1fr);gap:3px 8px;margin:0}.pt dt{color:var(--soft);font-weight:600}
@@ -41,11 +49,11 @@ svg{display:block;width:100%;height:auto;font:600 13px Barlow,sans-serif}
 <script>{
 const $=i=>document.getElementById(i),V=52,BEAM=30;
 function Sim(){const s={I:{S:0,P:0,S1:0},M1:0,Y1:0,om:0,oy:0,et:0,q:0,tin:0,cv:0,cl:0,boxes:[],ang:0,t:0,dist:0,S:0,P:0,ev:[],
- h:{START:[[0,0]],STOP:[[0,0]],M1:[[0,0]],S1:[[0,0]],Y1:[[0,0]]},R:[{c:1},{},{},{c:1}]};
+ h:{START:[[0,0]],STOP:[[0,0]],M1:[[0,0]],S1:[[0,0]],Y1:[[0,0]]},R:[{c:1},{c:1},{},{}]};
  s.beam=()=>+s.boxes.some(b=>b.h>BEAM&&b.x+13>=150&&b.x-13<=150);
- s.tick=(dt=1/60)=>{s.I={S:s.S,P:s.P,S1:s.beam()};let a=s.I.S1,b=s.Y1,c=+!s.q,o=+((a||b)&&c);s.R[0]={a,b,c,o};s.Y1=o;
-  if(o){if(s.tin)s.et=Math.min(2.4,s.et+dt)}else s.et=0;s.tin=o;s.q=+(s.et>=2.4-1e-9);s.R[1]={a:o};
-  if(o&&!s.cl)s.cv++;s.cl=o;s.R[2]={a:o};a=s.I.S;b=s.M1;c=+!s.I.P;o=+((a||b)&&c);s.R[3]={a,b,c,o};s.M1=o;
+ s.tick=(dt=1/60)=>{s.I={S:s.S,P:s.P,S1:s.beam()};let a=s.I.S,b=s.M1,c=+!s.I.P,o=+((a||b)&&c);s.R[0]={a,b,c,o};s.M1=o;a=s.I.S1;b=s.Y1;c=+!s.q;o=+((a||b)&&c);s.R[1]={a,b,c,o};s.Y1=o;
+  if(o){if(s.tin)s.et=Math.min(2.4,s.et+dt)}else s.et=0;s.tin=o;s.q=+(s.et>=2.4-1e-9);s.R[2]={a:o};
+  if(o&&!s.cl)s.cv++;s.cl=o;s.R[3]={a:o};
   s.om=s.M1;s.oy=s.Y1;s.t+=dt;if(s.om){s.dist+=V*dt;for(const x of s.boxes){const p=x.x;x.x+=V*dt;if(p<150&&x.x>=150)s.ev.push([s.t,x.h]);if(!x.out&&x.x>=250)x.out=s.ang>.5?'low':'up'}}
   s.boxes=s.boxes.filter(x=>x.x<385);s.ang+=Math.max(-dt/.25,Math.min(dt/.25,s.oy-s.ang));
   const v={START:s.I.S,STOP:s.I.P,M1:s.om,S1:s.I.S1,Y1:s.oy};for(const k in v){const l=s.h[k];if(l[l.length-1][1]!=v[k])l.push([s.t,v[k]])}};return s}
@@ -58,46 +66,47 @@ function scene(s){const g=s.ang*38*Math.PI/180,ax=195+36*Math.cos(g),ay=92+36*Ma
  +pill(150,28,'S1',s.beam())+pill(147,158,'M1',s.om)+pill(268,164,'Y1',s.oy)+pill(36,20,'START',s.I.S,28)+pill(36,46,'STOP',s.I.P,28)+`<g fill="#17181c" text-anchor="end"><text x="350" y="20">Count ${s.cv}</text><text x="350" y="38">Timer ${s.et.toFixed(1)} s</text></g>`}
 const W=(a,b,c,d,on)=>`<path d="M${a} ${b}L${c} ${d}" stroke="${on?'var(--on)':'var(--off)'}" stroke-width="${on?4:2}" ${on?'':'stroke-dasharray="5 4"'}/>`;
 const K=(x,y,n,on,nc)=>`<g stroke="${on?'var(--on)':'var(--off)'}" stroke-width="3"><path d="M${x-6} ${y-11}v22M${x+6} ${y-11}v22"/>${nc?`<path d="M${x-10} ${y+11}L${x+10} ${y-11}"/>`:''}</g><text x="${x}" y="${y-16}" text-anchor="middle" fill="var(--ink)">${n}</text>`;
-const names=['Network 1: gate','Network 2: gate timer','Network 3: tall box counter','Network 4: conveyor'];
-function rung(i,s){const r=s.R[i],E='stroke="var(--ink)" stroke-width="3"';let q;if(i%3==0){const[a,b,c,o]=i?['START','M1','STOP','M1']:['S1','Y1','T1 done','Y1'],e=r.a||r.b,p=e&&r.c;q=`<path d="M6 0V90M354 0V90" ${E}/>`+W(6,32,54,32,1)+W(16,32,16,74,1)+W(16,74,54,74,1)+W(68,32,112,32,e)+W(68,74,112,74,e)+W(112,74,112,32,e)+K(61,32,a,r.a)+K(61,74,b,r.b)+W(112,32,231,32,e)+K(238,32,c,r.c,1)+W(245,32,309,32,p)+`<path d="M313 21q-9 11 0 22M323 21q9 11 0 22" fill="none" stroke="${r.o?'var(--on)':'var(--off)'}" stroke-width="3"/><text x="318" y="16" text-anchor="middle" fill="var(--ink)">${o}</text>`+W(327,32,354,32,r.o)}
- else q=`<path d="M6 0V76" ${E}/>`+W(6,32,54,32,1)+K(61,32,'Y1',r.a)+W(68,32,180,32,r.a)+`<rect x="180" y="12" width="166" height="54" fill="none" stroke="${r.a?'var(--on)':'var(--off)'}" stroke-width="2.5"/><g fill="var(--ink)"><text x="190" y="34">${i==1?'T1 timer (TON)':'C1 counter (CTU)'}</text><text x="190" y="54">${i==1?s.et.toFixed(1)+' of 2.4 s':s.cv+' of 20'}</text></g>`;
- return `<p class="net">${names[i]}</p><svg viewBox="0 0 360 ${i%3?78:92}" role="img" aria-label="${names[i]}, output ${r.o??r.a?'on':'off'}">${q}</svg>`}
+const names=['Network 1: conveyor','Network 2: gate','Network 3: gate timer','Network 4: tall box counter'];
+function rung(i,s){const r=s.R[i],E='stroke="var(--ink)" stroke-width="3"';let q;if(i<2){const[a,b,c,o]=i?['S1','Y1','T1 done','Y1']:['START','M1','STOP','M1'],e=r.a||r.b,p=e&&r.c;q=`<path d="M6 0V90M354 0V90" ${E}/>`+W(6,32,54,32,1)+W(16,32,16,74,1)+W(16,74,54,74,1)+W(68,32,112,32,e)+W(68,74,112,74,e)+W(112,74,112,32,e)+K(61,32,a,r.a)+K(61,74,b,r.b)+W(112,32,231,32,e)+K(238,32,c,r.c,1)+W(245,32,309,32,p)+`<path d="M313 21q-9 11 0 22M323 21q9 11 0 22" fill="none" stroke="${r.o?'var(--on)':'var(--off)'}" stroke-width="3"/><text x="318" y="16" text-anchor="middle" fill="var(--ink)">${o}</text>`+W(327,32,354,32,r.o)}
+ else q=`<path d="M6 0V76" ${E}/>`+W(6,32,54,32,1)+K(61,32,'Y1',r.a)+W(68,32,180,32,r.a)+`<rect x="180" y="12" width="166" height="54" fill="none" stroke="${r.a?'var(--on)':'var(--off)'}" stroke-width="2.5"/><g fill="var(--ink)"><text x="190" y="34">${i==2?'T1 timer (TON)':'C1 counter (CTU)'}</text><text x="190" y="54">${i==2?s.et.toFixed(1)+' of 2.4 s':s.cv+' of 20'}</text></g>`;
+ return `<p class="net">${names[i]}</p><svg viewBox="0 0 360 ${i>1?78:92}" role="img" aria-label="${names[i]}, output ${r.o??r.a?'on':'off'}">${q}</svg>`}
 const bits=s=>`<div class="bits">${[['START',s.I.S],['STOP',s.I.P],['S1',s.I.S1],['M1',s.om],['Y1',s.oy]].map(([n,v])=>`<i class="${v?'o':''}">${n} = ${v}</i>`).join('')}</div>`;
 // scripted period, run through the same logic
 const s=Sim(),F=[],run=c=>{let n=0;while(!c()&&n++<3000)s.tick()},wait=d=>{const e=s.t+d;run(()=>s.t>=e)},add=h=>{const b={x:-15,h};s.boxes.push(b);return b};
-const shot=(g,h,n,a,b,c)=>F.push({g,h,n,a,b,c,all:[0,1,2,3].map(i=>rung(i,s)),t:s.t,pic:scene(s),bit:bits(s),r:n.map(i=>rung(i,s)).join('')});
+const shot=(g,h,n,a,b,c)=>F.push({g,h,n,a,b,c,all:[0,1,2,3].map(i=>rung(i,s)),st:[['Conveyor','M1 '+(s.om?'on':'off'),s.om],['Gate','Y1 '+(s.oy?'on':'off'),s.oy],['Timer',s.et.toFixed(1)+' s',s.oy],['Count',s.cv,0]].map(([a,b,o],i)=>`<li class="${o?'o ':''}${n.includes(i)?'f':''}"><b>${i+1}</b> ${a}: ${b}</li>`).join(''),t:s.t,pic:scene(s),bit:bits(s),r:n.map(i=>rung(i,s)).join('')});
 s.tick();wait(1);
-shot('Start','Power on, nobody has pressed anything',[3],'START 0, STOP 0, S1 0.','START is 0 and M1 is 0, so there is no path to the coil.','Nothing. The belt waits.');
-s.S=1;wait(.2);shot('Start','You press START',[3],'START is now 1.','START closes the top branch. STOP is not pressed, so the path reaches M1.','Motor on. The belt moves.');
-wait(.1);s.S=0;wait(1.6);shot('Start','You let go, and nothing is coming',[3,0],'START 0, S1 0.','M1 holds its own rung on. No box in the beam, so the gate rung has no path.','Belt keeps running empty. Gate stays up.');
-let b=add(18);run(()=>b.x>=150);shot('Boxes come','Random box 1: 18 cm, short',[0],'S1 is still 0. The box passes under the beam.','No path to Y1. For the program, this box does not exist.','Gate stays up. Box goes straight.');
-b=add(42);run(()=>s.Y1);wait(.25);shot('Boxes come','Random box 2: 42 cm, tall',[0,1,2],'S1 is 1. The beam is broken.','S1 closes the path, so Y1 turns on. Y1 then starts the timer and adds 1 to the count.','Gate drops.');
-run(()=>b.x>=222);shot('Boxes come','The box has left the beam but is still on the gate',[0,1],'S1 is back to 0.','Y1 holds its own rung on, just as M1 does. The timer keeps climbing.','Gate stays down so the box can slide to the lower lane.');
-run(()=>s.q);s.tick();shot('Boxes come','2.4 seconds are over',[0],'S1 0. The timer finished on the scan before this one.','The "T1 done" contact opens and cuts the path. Y1 drops, and that resets the timer to 0.','Gate goes back up, ready for the next box.');
-wait(2.5);shot('Nothing comes','A gap: no box on the belt',[0,3],'S1 0, scan after scan.','Same inputs give the same answer. M1 still holds, Y1 has no path.','Belt runs, gate up, count stays at 1. The PLC is still checking every few milliseconds.');
-b=add(28);run(()=>b.x>=150);shot('Boxes come again','Random box 3: 28 cm, close but short',[0],'S1 0. It clears the 30 cm beam by 2 cm.','There is no "almost". The bit is 0, so no path.','Gate stays up. Box goes straight.');
+shot('Start','Power on, nobody has pressed anything',[0],'START 0, STOP 0, S1 0.','START is 0 and M1 is 0, so there is no path to the coil.','Nothing. The belt waits.');
+s.S=1;wait(.2);shot('Start','You press START',[0],'START is now 1.','START closes the top branch. STOP is not pressed, so the path reaches M1.','Motor on. The belt moves.');
+wait(.1);s.S=0;wait(1.6);shot('Start','You let go, and nothing is coming',[0,1],'START 0, S1 0.','M1 holds its own rung on. No box in the beam, so the gate rung has no path.','Belt keeps running empty. Gate stays up.');
+let b=add(18);run(()=>b.x>=150);shot('Boxes come','Random box 1: 18 cm, short',[1],'S1 is still 0. The box passes under the beam.','No path to Y1. For the program, this box does not exist.','Gate stays up. Box goes straight.');
+b=add(42);run(()=>s.Y1);wait(.25);shot('Boxes come','Random box 2: 42 cm, tall',[1,2,3],'S1 is 1. The beam is broken.','S1 closes the path, so Y1 turns on. Y1 then starts the timer and adds 1 to the count.','Gate drops.');
+run(()=>b.x>=222);shot('Boxes come','The box has left the beam but is still on the gate',[1,2],'S1 is back to 0.','Y1 holds its own rung on, just as M1 does. The timer keeps climbing.','Gate stays down so the box can slide to the lower lane.');
+run(()=>s.q);s.tick();shot('Boxes come','2.4 seconds are over',[1],'S1 0. The timer finished on the scan before this one.','The "T1 done" contact opens and cuts the path. Y1 drops, and that resets the timer to 0.','Gate goes back up, ready for the next box.');
+wait(2.5);shot('Nothing comes','A gap: no box on the belt',[0,1],'S1 0, scan after scan.','Same inputs give the same answer. M1 still holds, Y1 has no path.','Belt runs, gate up, count stays at 1. The PLC is still checking every few milliseconds.');
+b=add(28);run(()=>b.x>=150);shot('Boxes come again','Random box 3: 28 cm, close but short',[1],'S1 0. It clears the 30 cm beam by 2 cm.','There is no "almost". The bit is 0, so no path.','Gate stays up. Box goes straight.');
 b=add(34);run(()=>s.Y1);run(()=>s.q);wait(1.4);add(22);wait(1.7);
-s.P=1;wait(.12);shot('Stop','You press STOP',[3],'STOP is now 1.','The STOP contact opens. It is in line with both branches, so M1 loses its path.','Motor off. The 22 cm box stops where it is.');
-wait(.2);s.P=0;wait(1.4);shot('Stop','You let go of STOP',[3],'STOP 0, START 0.','The STOP contact is closed again, but M1 is now 0, so nothing holds the rung.','Belt stays off until someone presses START.');wait(.8);
+s.P=1;wait(.12);shot('Stop','You press STOP',[0],'STOP is now 1.','The STOP contact opens. It is in line with both branches, so M1 loses its path.','Motor off. The 22 cm box stops where it is.');
+wait(.2);s.P=0;wait(1.4);shot('Stop','You let go of STOP',[0],'STOP 0, START 0.','The STOP contact is closed again, but M1 is now 0, so nothing holds the rung.','Belt stays off until someone presses START.');wait(.8);
 let html='<div class="grid">';F.forEach((f,i)=>{
- html+=`<article class="fr" id="p${i+1}"><h3><b>${i+1}</b><span><small>${f.g}</small>${f.h}</span></h3><div class="pic"><svg viewBox="0 0 360 178" role="img" aria-label="${f.h}">${f.pic}</svg></div>${f.r}<dl><dt>Reads</dt><dd>${f.a}</dd><dt>Decides</dt><dd>${f.b}</dd><dt>Does</dt><dd>${f.c}</dd></dl></article>`});$('story').innerHTML=html+'</div>';
+ html+=`<article class="fr" id="p${i+1}"><h3><b>${i+1}</b><span><small>${f.g}</small>${f.h}</span></h3><div class="pic"><svg viewBox="0 0 360 178" role="img" aria-label="${f.h}">${f.pic}</svg></div><ol class="prog" aria-label="State of all four networks">${f.st}</ol>${f.r}<dl><dt>Reads</dt><dd>${f.a}</dd><dt>Decides</dt><dd>${f.b}</dd><dt>Does</dt><dd>${f.c}</dd></dl></article>`});$('story').innerHTML=html+'</div>';
+$('full').innerHTML=['Controls the belt motor.','Controls the gate valve.','Measures how long the gate is down.','Counts the tall boxes.'].map((c,i)=>`<div>${F[0].all[i]}<p class="c">${c}</p></div>`).join('');
 // parts
 const kn=(n,nc)=>`<svg viewBox="0 0 76 62" aria-hidden="true"><path d="M4 38H32M44 38H72" stroke="var(--on)" stroke-width="3"/>${K(38,38,n,1,nc)}</svg>`,co=n=>`<svg viewBox="0 0 76 62" aria-hidden="true"><path d="M4 38H29M47 38H72M33 27q-9 11 0 22M43 27q9 11 0 22" fill="none" stroke="var(--on)" stroke-width="3"/><text x="38" y="20" text-anchor="middle" fill="var(--ink)">${n}</text></svg>`,bl=n=>`<svg viewBox="0 0 76 62" aria-hidden="true"><rect x="12" y="14" width="52" height="36" fill="none" stroke="var(--on)" stroke-width="3"/><text x="38" y="37" text-anchor="middle" fill="var(--ink)">${n}</text></svg>`;
 const parts=[
-[3,F[1],'Purpose: run the belt from one tap, and stop it from one tap.',[
+[0,F[1],'Purpose: run the belt from one tap, and stop it from one tap.',[
 [kn('START'),'START contact, normally open','Asks: is the START button pressed? It passes when the bit is 1.','Someone must decide that the belt may move.','The belt could never start.'],
 [kn('M1'),'M1 contact, on its own branch','Asks: is the motor already on? This is the seal-in.','A tap lasts a moment, but the belt must run for hours. This contact is the memory.','The belt runs only while your finger is on START.'],
 [kn('STOP',1),'STOP contact, normally closed','Asks: is STOP not pressed? It passes at 0 and blocks at 1.','It sits after both branches, so it can cut either one.','Nothing could end the seal-in, so the belt would run on.'],
 [co('M1'),'M1 coil','The result of the rung, stored in output %Q0.0.','It switches the contactor that powers the motor.','The logic would decide, but nothing would move.']]],
-[0,F[4],'Purpose: drop the gate for a tall box, and hold it long enough.',[
+[1,F[4],'Purpose: drop the gate for a tall box, and hold it long enough.',[
 [kn('S1'),'S1 contact, normally open','Asks: is the light beam broken? Input %I0.2.','Its height, 30 cm, is what separates tall from short. The program never measures the box.','Every box would go straight.'],
 [kn('Y1'),'Y1 contact, on its own branch','Asks: is the gate already down? The same seal-in idea as M1.','The box breaks the beam for about half a second, but needs about 2.2 s to cross the gate.','The gate would lift under the box.'],
 [kn('T1 done',1),'T1 done contact, normally closed','Asks: is the time not over yet? It opens when the timer finishes.','The gate has no stop button, so the timer does that job.','The gate would stay down, and short boxes would go to the wrong lane.'],
-[co('Y1'),'Y1 coil','The result, stored in output %Q0.1.','It switches the air valve that moves the gate. Networks 2 and 3 also use this bit.','The gate would never move.']]],
-[1,F[5],'Purpose: measure how long the gate has been down.',[
+[co('Y1'),'Y1 coil','The result, stored in output %Q0.1.','It switches the air valve that moves the gate. Networks 3 and 4 also use this bit.','The gate would never move.']]],
+[2,F[5],'Purpose: measure how long the gate has been down.',[
 [kn('Y1'),'Y1 contact, normally open','Asks: is the gate down?','It starts the clock at the right moment, and sets it back to 0 when the gate lifts.','The timer would never start, so the gate would never lift.'],
 [bl('TON'),'T1, on-delay timer (TON)','Counts up while its input is 1. At 2.4 s its result becomes 1.','2.4 s is the 2.2 s crossing time plus a small margin.','Nothing would open the gate rung again.']]],
-[2,F[5],'Purpose: know how many tall boxes went through.',[
+[3,F[5],'Purpose: know how many tall boxes went through.',[
 [kn('Y1'),'Y1 contact, normally open','Asks: did the gate just drop?','One gate drop means one tall box.','The count would stay at 0.'],
 [bl('CTU'),'C1, count-up counter (CTU)','Adds 1 only when its input changes from 0 to 1.','The rung is scanned hundreds of times per box. Counting changes gives 1 per box, not hundreds.','You would have no total. At 20 its result turns on, ready to stop the belt or call an operator.']]]];
 $('pl').innerHTML=parts.map(([i,f,w,ps])=>`<div class="nw"><h3>${names[i]}</h3><p>${w}</p><div class="r">${f.all[i].replace(/<p class="net">.*?<\/p>/,'')}</div><div class="ps">${ps.map(q=>`<div class="pt">${q[0]}<h4>${q[1]}</h4><dl><dt>What</dt><dd>${q[2]}</dd><dt>Why</dt><dd>${q[3]}</dd><dt>Without it</dt><dd>${q[4]}</dd></dl></div>`).join('')}</div></div>`).join('');
@@ -114,7 +123,7 @@ $('bS').onclick=()=>{L.S=1;hs=.2;say(L.M1?'START pressed: already running, no ch
 $('bF').onclick=()=>{feed=!feed;$('bF').textContent='Boxes: '+(feed?'on':'off');$('bF').setAttribute('aria-pressed',feed);next=0};
 function live(dt){if((hs-=dt)<=0)L.S=0;if((hp-=dt)<=0)L.P=0;if(feed&&L.M1&&(next-=dt)<=0){L.boxes.push({x:-15,h:14+Math.floor(Math.random()*31)});next=2.7+(Math.random()<.3?4.5:Math.random()*1.5)}
  const y=L.Y1;L.tick(dt);if(y&&!L.Y1)say('Timer reached 2.4 s: Y1 off, gate up');for(const b of L.boxes)if(b.x+13>=150&&!seen.has(b)){seen.add(b);say(b.h>BEAM?`${b.h} cm box: beam broken, Y1 on, gate drops`:`${b.h} cm box: under the beam, no change`)}}
-function show(){$('scene').innerHTML=scene(L);const h=rung(0,L)+rung(1,L)+rung(3,L);if(h!=old)$('lad').innerHTML=old=h;const bx=L.boxes.find(b=>b.x>70&&b.x<175);
+function show(){$('scene').innerHTML=scene(L);const h=rung(0,L)+rung(1,L)+rung(2,L);if(h!=old)$('lad').innerHTML=old=h;const bx=L.boxes.find(b=>b.x>70&&b.x<175);
  const c=!L.M1?(L.beam()?'Stopped with a box in the beam. S1 stays 1, so the gate cycles and counts this box again. This is a real weak spot in the program.':'Belt stopped. M1 has no path. Waiting for START.'):L.Y1?(L.I.S1?'Tall box in the beam. S1 turned Y1 on, and the gate drops.':'Box is past the beam. Y1 holds itself until the timer reaches 2.4 s.'):bx?(bx.h>BEAM?`A ${bx.h} cm box is coming. It will break the 30 cm beam.`:`A ${bx.h} cm box. Shorter than the beam, so nothing will change.`):'Nothing at the beam. The PLC keeps scanning and finds no reason to change anything.';if($('cap').textContent!=c)$('cap').textContent=c}
 function loop(n){acc+=Math.min(.1,(n-pt)/1000||0);pt=n;let k=0;while(acc>=1/60){live(1/60);acc-=1/60;k=1}if(k)show();requestAnimationFrame(loop)}
 show();requestAnimationFrame(loop);

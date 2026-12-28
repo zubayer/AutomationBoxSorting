@@ -17,12 +17,12 @@ Open `index.html` in any browser, with `story.html` in the same folder. There is
 
 | Network | Rung | Job |
 | --- | --- | --- |
-| 1 | `Y1 = (S1 OR Y1) AND NOT T1.Q` | A tall box breaks beam S1 and the gate drops |
-| 2 | `T1 = TON(IN: Y1, PT: 2.4 s)` | Times how long the gate stays down |
-| 3 | `C1 = CTU(CU: Y1, PV: 20)` | Counts tall boxes |
-| 4 | `M1 = (START OR M1) AND NOT STOP` | Runs the conveyor |
+| 1 | `M1 = (START OR M1) AND NOT STOP` | Runs the conveyor |
+| 2 | `Y1 = (S1 OR Y1) AND NOT T1.Q` | A tall box breaks beam S1 and the gate drops |
+| 3 | `T1 = TON(IN: Y1, PT: 2.4 s)` | Times how long the gate stays down |
+| 4 | `C1 = CTU(CU: Y1, PV: 20)` | Counts tall boxes |
 
-Step 9 adds `AND NOT C1.Q` to Network 4, so the belt stops at 20 tall boxes.
+Step 9 adds `AND NOT C1.Q` to Network 1, so the belt stops at 20 tall boxes.
 
 ## Faults left in on purpose
 
