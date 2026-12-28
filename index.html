@@ -15,7 +15,9 @@ button:active{transform:translateY(1px)}button:focus-visible{outline:3px solid v
 .go{background:var(--ink);color:var(--bg)}
 .band{padding:36px max(4vw,16px)}.in{max-width:1240px;margin:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.site{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:10px 16px;max-width:1400px;margin:auto}.site b{font-size:20px;font-weight:800}.site a{display:inline-flex;align-items:center;min-height:46px;padding:8px 16px;border-radius:8px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none}.site a:focus-visible{outline:3px solid var(--off);outline-offset:2px}
 </style></head><body>
+<header class="site"><b>Box sorting lesson</b><a href="story.html">See the picture story</a></header>
 
 <style>
 main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:1400px;margin:auto}
@@ -105,7 +107,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:14
 <style>dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px 40px;margin:16px 0 0}dt{font-weight:800}dd{margin:0;color:var(--soft)}</style>
 <section class="band"><div class="in">
  <h2>In a real plant</h2>
- <div class="two"><p><b>Stop buttons are normally wired closed.</b> The input then reads 1 at rest, and a broken wire reads 0 and stops the machine. With that wiring, the program uses a normally open STOP contact. This lesson follows your reel, where STOP reads 0 at rest, so the contact is drawn normally closed.</p>
+ <div class="two"><p><b>Stop buttons are normally wired closed.</b> The input then reads 1 at rest, and a broken wire reads 0 and stops the machine. With that wiring, the program uses a normally open STOP contact. In this lesson STOP reads 0 at rest, so the contact is drawn normally closed.</p>
  <p><b>An emergency stop is separate.</b> It goes through a safety relay or safety PLC that cuts power to the motion. An ordinary rung is not enough.</p></div>
  <h2 style="margin-top:28px">Every abbreviation on the screen</h2><dl id="gl"></dl>
 </div></section>
@@ -170,7 +172,7 @@ const said=[()=>`The PLC takes one photo of its inputs: START=${I.S}, STOP=${I.P
  ()=>`START=${R[3].a} or M1=${R[3].b}, and STOP is ${R[3].c?'not pressed':'pressed'}. So M1 becomes ${Q.M1}.`,
  ()=>`Results go to the real outputs together: motor ${O.M1?'on':'off'}, gate valve ${O.Y1?'on':'off'}. Then the loop starts again.`];
 function mode(s){slow=s;phase=0;DT=s?.2:1/60;for(const i of['bN','bW'])$(i).hidden=!s;for(const i of['bL','bT'])$(i).hidden=false;$('mode').textContent=s?'Back to full speed':'Slow it down';mark(-1);
- $('say').textContent=s?'Tap Next phase. The machine is frozen between scans, and each slow scan counts as 0.2 s so you can see change.':'This loop never ends. A real PLC runs it in a few milliseconds. The reel shows 6 to 9 ms.'}
+ $('say').textContent=s?'Tap Next phase. The machine is frozen between scans, and each slow scan counts as 0.2 s so you can see change.':'This loop never ends. A real PLC runs it in a few milliseconds.'}
 const mark=n=>[...$('ph').children].forEach((l,i)=>l.classList.toggle('a',i==n));
 function one(){step[phase]();mark(phase);$('say').textContent=said[phase]();phase=(phase+1)%6;draw()}
 $('bN').onclick=one;$('bW').onclick=()=>{do one();while(phase)};$('mode').onclick=()=>{while(phase)one();mode(!slow)};

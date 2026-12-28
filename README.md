@@ -4,9 +4,14 @@ An interactive, nine-step lesson on how a PLC (programmable logic controller) an
 
 Press START and STOP, send boxes, and watch four live rungs respond. You can also slow the program down and step through one scan at a time.
 
+## Pages
+
+- `index.html`: the interactive lesson. The **See the picture story** button at the top opens the second page.
+- `story.html`: one working period in eleven pictures (start, random box heights, empty belt, stop), what every rung part does and why, and a live belt with random boxes.
+
 ## Run it
 
-Open `index.html` in any browser. It is one file with no build step. The font loads from Google Fonts, with a system font as fallback.
+Open `index.html` in any browser, with `story.html` in the same folder. There is no build step. The font loads from Google Fonts, with a system font as fallback.
 
 ## What the program does
 
