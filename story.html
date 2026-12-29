@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Box sorter picture story</title>
-<meta name="claude:search" content="A step-by-step picture story of one working period of a box sorting conveyor run by a PLC (programmable logic controller). It also explains every contact, coil, timer and counter: what it is, why it is there and what fails without it. Eleven pictures pair the machine with its live ladder diagram: idle, start, empty belt, boxes of random height, timer, and stop. Includes a timing chart and a live conveyor with random boxes. Yellow machine scenes. Also a ladder logic storyboard or visual PLC tutorial.">
+<meta name="claude:search" content="A step-by-step picture story of one working period of a box sorting conveyor run by a PLC (programmable logic controller). It also explains every contact, coil, timer and counter: what it is, why it is there and what fails without it. A last part turns plain sentences into rungs. Eleven pictures pair the machine with its live ladder diagram: idle, start, empty belt, boxes of random height, timer, and stop. Includes a timing chart and a live conveyor with random boxes. Yellow machine scenes. Also a ladder logic storyboard or visual PLC tutorial.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#15161a);--ink:light-dark(#17181c,#f1f0ec);--soft:light-dark(#5a5d66,#b3b4ba);--line:light-dark(#d5d6da,#3a3c44);--on:light-dark(#0a7d3c,#3ddc84);--off:light-dark(#2f5fd0,#8fb0ff);--yel:light-dark(#ffc21a,#d99c00)}
@@ -41,6 +41,21 @@ svg{display:block;width:100%;height:auto;font:600 13px Barlow,sans-serif}
 </style>
 <section class="band" id="parts"><div class="in"><h2>Every part of each rung, and why it is there</h2>
 <p>Read a rung as one sentence: if the parts on the left let the path through, the part on the right turns on. Parts in one line mean AND. Parts on separate branches mean OR.</p><div id="pl"></div></div></section>
+<style>
+.w2s{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:0 36px;margin:6px 0 26px}.w2s .pt p{margin:0;grid-column:2}.w2s q{font-weight:800;font-size:18px;quotes:"\201C" "\201D"}
+.bld{border-top:3px solid var(--ink);padding:12px 0 22px}.bld .sn{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.bld button{font:600 16px/1.2 Barlow,system-ui,sans-serif;min-height:46px;padding:8px 12px;border-radius:8px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-align:left;touch-action:manipulation}.bld button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}.bld button:focus-visible{outline:3px solid var(--off);outline-offset:2px}
+.bld svg{max-width:560px}.bld svg g{stroke:var(--soft);stroke-width:2.5;fill:none}.bld svg text{stroke:none;fill:var(--ink)}.bld[data-p=a] .ga,.bld[data-p=b] .gb,.bld[data-p=c] .gc,.bld[data-p=o] .go{stroke:var(--on);stroke-width:5}.bld .cp{min-height:3em;font-weight:600}.bld .nt{color:var(--soft);font-size:15px}
+.blds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:0 36px}
+</style>
+<section class="band" id="build"><div class="in"><h2>Build a rung from scratch: sentences first</h2>
+<p>You never start from the ladder. You start from plain sentences, and the ladder comes last. Here are the four steps, done on this sorter.</p>
+<ol class="how3"><li><b>1. Tell the story in plain words.</b>"The belt runs from START until STOP. When a tall box comes, drop the gate for 2.4 seconds."</li>
+<li><b>2. List the things.</b>Inputs are what the machine senses: START, STOP and sensor S1. Outputs are what it moves: motor M1 and gate valve Y1.</li>
+<li><b>3. Write one sentence per output.</b>Always in this form: "It turns on when ___. It stays on until ___."</li>
+<li><b>4. Swap the words for symbols.</b>Each kind of phrase has its own symbol. The table below shows them.</li></ol>
+<h3>Words to symbols</h3><div class="w2s" id="w2s"></div>
+<h3>Try it: tap each part of a sentence</h3><p>The matching part of the rung lights up. The third machine is new, and it gives the same shape.</p>
+<div class="blds" id="blds"></div></div></section>
 <style>.live{background:var(--yel);color:#17181c}.ctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}.ctl button{font:600 16px Barlow,system-ui,sans-serif;min-height:48px;border-radius:8px;border:2px solid #17181c;background:#fff;color:#17181c;cursor:pointer;touch-action:manipulation}.ctl button:focus-visible{outline:3px solid #2f5fd0}#bS{background:#0a7d3c;color:#fff}#bP{background:#b3261e;color:#fff}
 #cap{font-size:20px;font-weight:600;line-height:1.3;min-height:4em}.lg{list-style:none;padding:0;margin:8px 0 0}.lg li{border-top:1.5px solid #17181c;padding:7px 0}.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px 40px}.lad{background:var(--bg);color:var(--ink);padding:10px;border-radius:8px;margin-top:12px}</style>
 <section class="band live"><div class="in"><h2>Now watch it with random boxes</h2><p>Heights and gaps are random. Turn boxes off to see what the program does when nothing comes.</p>
@@ -110,6 +125,18 @@ const parts=[
 [kn('Y1'),'Y1 contact, normally open','Asks: did the gate just drop?','One gate drop means one tall box.','The count would stay at 0.'],
 [bl('CTU'),'C1, count-up counter (CTU)','Adds 1 only when its input changes from 0 to 1.','The rung is scanned hundreds of times per box. Counting changes gives 1 per box, not hundreds.','You would have no total. At 20 its result turns on, ready to stop the belt or call an operator.']]]];
 $('pl').innerHTML=parts.map(([i,f,w,ps])=>`<div class="nw"><h3>${names[i]}</h3><p>${w}</p><div class="r">${f.all[i].replace(/<p class="net">.*?<\/p>/,'')}</div><div class="ps">${ps.map(q=>`<div class="pt">${q[0]}<h4>${q[1]}</h4><dl><dt>What</dt><dd>${q[2]}</dd><dt>Why</dt><dd>${q[3]}</dd><dt>Without it</dt><dd>${q[4]}</dd></dl></div>`).join('')}</div></div>`).join('');
+// build from scratch
+const br=`<svg viewBox="0 0 76 62" aria-hidden="true"><path d="M4 16H72M14 16V44H32M44 44H62V16" fill="none" stroke="var(--on)" stroke-width="3"/>${K(38,44,'',1)}</svg>`;
+$('w2s').innerHTML=[[kn('X'),'when X happens','Normally open contact X.'],[br,'and it stays on',"The output's own contact, on a branch below."],[kn('Z',1),'until Z, or unless Z','Normally closed contact Z, in the same line.'],[bl('TON'),'for 3 seconds','A timer started by the output. "Timer done" becomes the until.'],[bl('CTU'),'count them','A counter fed by the output.']].map(w=>`<div class="pt">${w[0]}<h4><q>${w[1]}</q></h4><p>${w[2]}</p></div>`).join('');
+const BL=[['Your belt',['START','M1','STOP','M1'],['The belt motor M1 turns on','when START is pressed,','it stays on','until STOP is pressed.'],''],
+ ['Your gate',['S1','Y1','T1 done','Y1'],['The gate valve Y1 turns on','when sensor S1 sees a tall box,','it stays on','until 2.4 seconds are over.'],'The words "2.4 seconds" need one more rung: Y1 starts timer T1, and "T1 done" is the until.'],
+ ['A new machine: bottle filler (example)',['B1','V1','T1 done','V1'],['The fill valve V1 turns on','when sensor B1 sees a bottle,','it stays on','until 3 seconds are over.'],'Same shape as your gate, with new names. Timer T1 is started by V1.']];
+const cap=(n,k)=>({o:`The coil ${n[3]}, at the right end. It is what the sentence is about.`,a:`Normally open contact ${n[0]}. It passes when ${n[0]} is 1.`,b:`The output's own contact, ${n[1]}, on a branch below. It keeps the path closed after ${n[0]} goes back to 0.`,c:`Normally closed contact ${n[2]}, in the same line. It cuts the path when ${n[2]} becomes 1.`})[k];
+const T=(x,y,t)=>`<text x="${x}" y="${y}" text-anchor="middle">${t}</text>`;
+$('blds').innerHTML=BL.map(([t,n,ph,nt],i)=>`<div class="bld" data-i="${i}" data-p="a"><h3>${t}</h3><div class="sn">${['o','a','b','c'].map((k,j)=>`<button data-k="${k}" aria-pressed="${k=='a'}">${ph[j]}</button>`).join('')}</div>
+<svg viewBox="0 0 360 92" role="img" aria-label="Rung for: ${ph.join(' ')}"><g><path d="M6 0V90M354 0V90M6 32H54M68 32H231M245 32H309M327 32H354"/></g><g class="ga"><path d="M55 21v22M67 21v22"/>${T(61,16,n[0])}</g><g class="gb"><path d="M16 32V74H54M68 74H112V32M55 63v22M67 63v22"/>${T(88,62,n[1])}</g><g class="gc"><path d="M232 21v22M244 21v22M228 43L248 21"/>${T(238,16,n[2])}</g><g class="go"><path d="M313 21q-9 11 0 22M323 21q9 11 0 22"/>${T(318,16,n[3])}</g></svg>
+<p class="cp">${cap(n,'a')}</p>${nt?`<p class="nt">${nt}</p>`:''}</div>`).join('');
+$('blds').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;const d=b.closest('.bld');d.dataset.p=b.dataset.k;d.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));d.querySelector('.cp').textContent=cap(BL[d.dataset.i][1],b.dataset.k)};
 // timing chart
 const tm=$('time');function chart(){const w=Math.max(300,tm.clientWidth),L=48,k=(w-L-6)/s.t,X=t=>L+t*k,I='#17181c';let o='';tm.setAttribute('viewBox',`0 0 ${w} 292`);let last=-99,up=0;
  F.forEach((f,i)=>{const x=X(f.t);up=x-last<19?1-up:0;last=x;const y=up?34:12;o+=`<path d="M${x} ${y+9}V286" stroke="${I}" stroke-opacity=".3"/><circle cx="${x}" cy="${y}" r="10" fill="${I}"/><text x="${x}" y="${y+4.5}" text-anchor="middle" fill="#fff">${i+1}</text>`});
